@@ -388,16 +388,27 @@ PDF 只包含**列印專用大標題**與**你勾選的區塊**，操作型 UI �
 ## 開發
 
 ```bash
-git clone REPOSITORY_URL
+git clone https://github.com/share543/crm-report.git
+cd crm-report
 ```
 
-請將 `REPOSITORY_URL` 替換為此專案的儲存庫網址。
+直接編輯 `report.html` 即可，無建置步驟、無 `npm install`。
 
-直接編輯 `report.html` 即可，無建置步驟。
+**動手前先讀 `AGENTS.md`**（進入 repo 的第一份文件，含硬性約束與環境陷阱），再依需求查：
+
+| 你要做的事 | 讀這份 |
+|---|---|
+| 改計算／統計口徑 | `docs/DATA-CONTRACT.md` |
+| 找區塊、函式、state | `docs/ARCHITECTURE.md` |
+| 驗證改動 | `docs/VERIFICATION.md` |
+| 查欄位語意、`結案` 對照 | 本文件下方〈匯入資料欄位說明〉 |
+
+驗證：`node tools/test-catsplit.js`（期望 27/0）。完整 E2E harness 不在 repo 內，詳見 `docs/VERIFICATION.md`。
 
 ## 版本與授權
 
-- **目前版本：v1.6.4（2026-10-12）**
+- **目前版本：v1.50.0**（新增 `AGENTS.md` 與 `docs/` 開發文件）
+  > `APP_VERSION` 已為 `1.50.0`，但 `APP_VERSION_DATE` 常數仍停在 `2026-11-03`，頁腳日期因此偏舊；下次升版請一併更新。
 - 版號採語意化版本 `v主.次.修`：
   | 位數 | 什麼時候加 |
   |---|---|
