@@ -128,18 +128,37 @@ const extRefs = [
 ];
 if (extRefs.length) err('出現外部資源引用 ' + extRefs.length + ' 處，違反單檔零依賴');
 
-// ── 6. 真實客戶資料（預設 WARN，--strict 轉 ERROR）─────────
+// ── 6. 真實客戶資料（棘輪：不得比基線更多，新增即 ERROR）──────
 const pii = [];
 const nameRe = /[\u4e00-\u9fa5A-Za-z0-9]{2,14}(?:股份有限公司|有限公司|企業社|實業社|商行|工業社)/g;
-for (const m of html.matchAll(nameRe)) {
+const foundNames = Array.from(html.matchAll(nameRe));
+foundNames.forEach(m => {
   pii.push('疑似公司名「' + m[0] + '」（第 ' + (html.slice(0, m.index).split('\n').length) + ' 行）');
-}
+});
 // 8 碼數字＝統編樣式；白名單為程式常數
 const NUM_OK = new Set(['86400000']);
-for (const m of html.matchAll(/(?<![\d.])\d{8}(?![\d.])/g)) {
-  if (!NUM_OK.has(m[0])) pii.push('疑似統編「' + m[0] + '」（第 ' + (html.slice(0, m.index).split('\n').length) + ' 行）');
+const foundTax = Array.from(html.matchAll(/(?<![\d.])\d{8}(?![\d.])/g)).filter(m => !NUM_OK.has(m[0]));
+foundTax.forEach(m => {
+  pii.push('疑似統編「' + m[0] + '」（第 ' + (html.slice(0, m.index).split('\n').length) + ' 行）');
+});
+
+const BASE_FILE = 'tools/pii-baseline.json';
+let base = { companyNames: 0, taxIds: 0 };
+if (exists(BASE_FILE)) {
+  try { base = Object.assign(base, JSON.parse(read(BASE_FILE))); }
+  catch (e) { warn('讀不到 ' + BASE_FILE + '，以 0 為基線'); }
 }
-pii.forEach(msg => (STRICT ? err : warn)('PII：' + msg + ' —— repo 是公開的'));
+pii.forEach(msg => warn('PII：' + msg + ' —— repo 是公開的'));
+if (foundNames.length > base.companyNames) {
+  err('疑似公司名由基線 ' + base.companyNames + ' 增至 ' + foundNames.length + ' 筆（新增的不得進 repo）');
+}
+if (foundTax.length > base.taxIds) {
+  err('疑似統編由基線 ' + base.taxIds + ' 增至 ' + foundTax.length + ' 筆（新增的不得進 repo）');
+}
+if (foundNames.length < base.companyNames || foundTax.length < base.taxIds) {
+  warn('PII 已低於基線（公司名 ' + foundNames.length + '/' + base.companyNames +
+    '、統編 ' + foundTax.length + '/' + base.taxIds + '）：請下調 ' + BASE_FILE + ' 並把 --strict 打開');
+}
 
 // ── 7. 工具腳本不得寫死本機路徑 ────────────────────────────
 function walk(dir) {
@@ -168,6 +187,10 @@ scripts.forEach(f => {
 
 // ── 報告 ──────────────────────────────────────────────────
 function report() {
+  if (STRICT && warns.length) {
+    warns.forEach(w => errors.push('（--strict）' + w));
+    warns.length = 0;
+  }
   if (warns.length) {
     console.log('  ⚠ 警告 ' + warns.length + ' 項：');
     warns.forEach(w => console.log('    - ' + w));
