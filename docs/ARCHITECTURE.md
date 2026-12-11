@@ -24,7 +24,7 @@ report.html
 │   ├─ #presentOverlay 投影模式
 │   ├─ #printPanel     列印設定面板
 │   └─ #snapHost       存圖用離屏容器
-└─ <script>          約 16,000 行，223 個匯出函式
+└─ <script>          約 16,000 行，443 個匯出鍵
 ```
 
 ## 區塊（18 個 section）
@@ -124,7 +124,7 @@ state.model.rows                 原始全部
 
 ## 純函式層
 
-630 個 `function` 宣告，其中 **450 個鍵掛在檔尾 `module.exports`**（函式＋少數常數如 `DR_SNAP_KEY`、`state`），供 Node 測試。命名家族：
+630 個 `function` 宣告，其中 **443 個鍵掛在檔尾 `module.exports`**（函式＋少數常數如 `DR_SNAP_KEY`、`state`），供 Node 測試。命名家族：
 
 | 前綴 | 領域 |
 |---|---|

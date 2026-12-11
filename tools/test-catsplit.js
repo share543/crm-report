@@ -1,5 +1,5 @@
 // v1.12.0 純函式測試：類別編碼合成、老客戶統計、樣板列判準
-const M = require('/home/arthur/crm-fixture/tools/report-under-test.js');
+const M = require('./load-report.js').loadReport();
 
 let pass = 0, fail = 0;
 function eq(name, got, want) {

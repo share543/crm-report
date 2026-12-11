@@ -403,7 +403,17 @@ cd crm-report
 | 驗證改動 | `docs/VERIFICATION.md` |
 | 查欄位語意、`結案` 對照 | 本文件下方〈匯入資料欄位說明〉 |
 
-驗證：`node tools/test-catsplit.js`（期望 27/0）。完整 E2E harness 不在 repo 內，詳見 `docs/VERIFICATION.md`。
+驗證（無第三方套件，clone 下來就能跑；CI 也會自動跑）：
+
+```bash
+node tools/check-repo.js       # repo 自洽：區塊／版本／零依賴／PII
+node tools/test-catsplit.js    # 類別編碼與樣板列（27 項）
+node tools/verify-fixture.js   # 口徑回歸（19 項，合成資料）
+```
+
+commit 訊息格式：`<type>(<scope>): <subject>`，例如 `feat(v1.51.0): 未合作原因新增「價格因素」大類`。可先裝 hook 提前攔：`git config core.hooksPath .githooks`。
+
+瀏覽器層的 E2E（列印 PDF、存圖）不在 CI 內，做法見 `docs/VERIFICATION.md`。
 
 ## 版本與授權
 
